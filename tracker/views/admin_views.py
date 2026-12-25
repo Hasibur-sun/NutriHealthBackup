@@ -62,7 +62,7 @@ def show_admin_page(request, user_form=None, food_form=None):
     waiting = User.objects.filter(role="dietitian", dietitianprofile__status="pending")
     approved = DietitianProfile.objects.filter(status="approved")
     period, user_type = read_report_filters(request)
-    return render(request, "tracker/admin_dashboard.html", {
+    return render(request, "tracker/admin/admin_dashboard.html", {
         "search": search,
         # The numbers at the top always count everything.
         "user_count": users.count(),

@@ -32,7 +32,7 @@ from .common import (
 
 # Show the public landing page.
 def home(request):
-    return render(request, "tracker/home.html")
+    return render(request, "tracker/accounts/home.html")
 
 
 # Show the registration page and create user or dietitian accounts.
@@ -62,7 +62,7 @@ def register(request):
             login(request, user)
             return redirect("profile_step_1")
 
-    return render(request, "tracker/register.html", {
+    return render(request, "tracker/accounts/register.html", {
         "user_form": user_form,
         "dietitian_form": dietitian_form,
         "is_dietitian": is_dietitian,
@@ -96,7 +96,7 @@ def login_page(request):
             if not error:
                 return finish_login(request, user, form.cleaned_data["remember"])
 
-    return render(request, "tracker/login.html", {
+    return render(request, "tracker/accounts/login.html", {
         "form": form,
         "error": error,
         "selected_role": request.POST.get("role", "user"),
@@ -148,7 +148,7 @@ def apply_dietitian(request):
                 "Nothing was saved. First create a dietitian account or sign in "
                 "with your dietitian email, then send this form again."
             )
-    return render(request, "tracker/login.html", {
+    return render(request, "tracker/accounts/login.html", {
         "form": LoginForm(),
         "application_form": application_form,
         "application_message": message,
@@ -162,9 +162,9 @@ def application_status(request):
     applicant_id = request.user.id or request.session.get("applicant_id")
     profile = DietitianProfile.objects.filter(user_id=applicant_id).first()
     if profile and profile.status == "approved":
-        return render(request, "tracker/dietitian/application_approved.html")
+        return render(request, "tracker/accounts/application_approved.html")
     if profile and profile.status == "pending":
-        return render(request, "tracker/dietitian/application_status.html")
+        return render(request, "tracker/accounts/application_status.html")
     # Log out a rejected dietitian. Otherwise the login page would send them back here.
     if request.user.is_authenticated and request.user.role == "dietitian":
         logout(request)
@@ -193,7 +193,7 @@ def profile_step(request, step_number, form_class, next_page):
             if "weight_kg" in form.changed_data and profile.weight_kg:
                 save_weight_today(request.user, profile.weight_kg)
             return redirect("home" if save_and_exit else next_page)
-    template = f"tracker/profile_step_{step_number}.html"
+    template = f"tracker/accounts/profile_step_{step_number}.html"
     return render(request, template, {"form": form, "step_number": step_number})
 
 
@@ -236,7 +236,7 @@ def change_password(request):
             return show_profile_page(request, "password_form", form)
     elif has_profile_page:
         return redirect(reverse("user_profile") + "#change-password")
-    return render(request, "tracker/change_password.html", {
+    return render(request, "tracker/accounts/change_password.html", {
         "form": form,
         "start_page": reverse(get_start_page(request.user)),
     })

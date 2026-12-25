@@ -75,7 +75,7 @@ def overview(request):
     water = get_water_summary(request.user, today)
     sleep = get_sleep_summary(request.user, today)
     weight = get_weight_summary(request.user, today)
-    return render(request, "tracker/overview.html", {
+    return render(request, "tracker/user/overview.html", {
         "active_page": "overview",
         "search_text": "Search your overview",
         "summary": get_day_summary(request.user, today),
@@ -101,7 +101,7 @@ def show_meals_page(request, meal=None):
 
     recent_items = MealItem.objects.filter(meal__user=request.user)
     favorites = FavoriteFood.objects.filter(user=request.user)
-    return render(request, "tracker/meals.html", {
+    return render(request, "tracker/user/meals.html", {
         "active_page": "meals",
         "search_text": "Search meals or foods",
         "summary": get_day_summary(request.user, today),
@@ -205,7 +205,7 @@ def habits(request):
         return redirect(get_start_page(request.user))
     today = timezone.localdate()
     day = read_day(request.GET.get("date"))
-    return render(request, "tracker/habits.html", {
+    return render(request, "tracker/user/habits.html", {
         "active_page": "habits",
         "search_text": "Search your habits",
         "day": day,
@@ -324,7 +324,7 @@ def meal_plans(request):
     day_number = get_day_number(plan, request.GET.get("day"))
     dates = get_plan_dates(plan)
     recipe_filter = request.GET.get("recipes", "all")
-    return render(request, "tracker/meal_plans.html", {
+    return render(request, "tracker/user/meal_plans.html", {
         "active_page": "meal_plans",
         "search_text": "Search plans and recipes",
         "plan": plan,
@@ -345,7 +345,7 @@ def recipes_guides(request):
     if not is_ready_user(request.user):
         return redirect(get_start_page(request.user))
     recipes = Recipe.objects.select_related("dietitian").order_by("-id")
-    return render(request, "tracker/recipes_guides.html", {
+    return render(request, "tracker/user/recipes_guides.html", {
         "active_page": "recipes_guides",
         "search_text": "Search recipes and guides",
         "recipes": recipes,
@@ -361,7 +361,7 @@ def search(request):
     if not is_ready_user(request.user):
         return redirect(get_start_page(request.user))
     text = request.GET.get("q", "").strip()
-    return render(request, "tracker/search.html", {
+    return render(request, "tracker/user/search.html", {
         "search_text": "Search NutriHealth",
         "text": text,
         "groups": search_everything(request.user, text) if text else [],
@@ -410,7 +410,7 @@ def my_dietitian(request):
     assigned = request.user.profile.dietitian
     approved = DietitianProfile.objects.filter(status="approved", user__is_active=True)
     specialties = approved.exclude(specialty="").order_by("specialty")
-    return render(request, "tracker/my_dietitian.html", {
+    return render(request, "tracker/user/my_dietitian.html", {
         "active_page": "dietitian",
         "search_text": "Search dietitians",
         # None if the admin has not assigned a dietitian yet.

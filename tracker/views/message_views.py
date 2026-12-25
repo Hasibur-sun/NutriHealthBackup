@@ -79,7 +79,7 @@ def client_messages(request):
     context = get_chat_context(request, dietitian, add_dates(chat_messages))
     context["search_text"] = "Search conversations"
     context["has_earlier"] = has_earlier
-    return render(request, "tracker/client_messages.html", context)
+    return render(request, "tracker/user/client_messages.html", context)
 
 
 # Open the first conversation in the list of the dietitian.

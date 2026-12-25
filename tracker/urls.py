@@ -21,17 +21,17 @@ urlpatterns = [
     # Forgot password. These class-based views are part of Django. We use them because
     # they already make safe reset links that work only once and stop working after 3 days.
     path("forgot-password/", auth_views.PasswordResetView.as_view(
-        template_name="tracker/password_reset.html",
-        email_template_name="tracker/password_reset_email.txt",
+        template_name="tracker/accounts/password_reset.html",
+        email_template_name="tracker/accounts/password_reset_email.txt",
     ), name="password_reset"),
     path("forgot-password/sent/", auth_views.PasswordResetDoneView.as_view(
-        template_name="tracker/password_reset_sent.html",
+        template_name="tracker/accounts/password_reset_sent.html",
     ), name="password_reset_done"),
     path("forgot-password/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(
-        template_name="tracker/password_reset_new.html",
+        template_name="tracker/accounts/password_reset_new.html",
     ), name="password_reset_confirm"),
     path("forgot-password/finished/", auth_views.PasswordResetCompleteView.as_view(
-        template_name="tracker/password_reset_finished.html",
+        template_name="tracker/accounts/password_reset_finished.html",
     ), name="password_reset_complete"),
 
     # Dietitian application

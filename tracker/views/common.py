@@ -117,7 +117,7 @@ def show_profile_page(request, form_name="", wrong_form=None):
     }
     if wrong_form:
         forms[form_name] = wrong_form
-    return render(request, "tracker/user_profile.html", {
+    return render(request, "tracker/user/user_profile.html", {
         "active_page": "profile",
         "search_text": "Search profile settings",
         "name": get_name(user),
