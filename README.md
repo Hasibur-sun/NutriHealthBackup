@@ -102,7 +102,7 @@ Open <http://127.0.0.1:8000/> and log in. Press `Ctrl + C` in the terminal to st
 Use a private window or a second browser to be logged in with two accounts at the same time.
 
 1. Create a **User** account on the register page and finish the 3 profile steps.
-2. Create a **Dietitian** account. It has to wait for approval.
+2. Create a **Dietitian** account and fill in the application details. The dietitian then waits for approval.
 3. Log in as the admin, approve the dietitian, and assign the dietitian to the user.
 4. Log in as the dietitian, set a calorie limit, publish a meal plan, and send a message.
 5. Log in as the user to see the limit, the plan, the message and the notifications.

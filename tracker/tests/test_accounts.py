@@ -41,7 +41,8 @@ class RegistrationTests(AccountTestCase):
         self.assertEqual(User.objects.count(), 1)
 
     def test_dietitian_must_wait_for_approval(self):
-        self.assertRedirects(self.send_register("dietitian"), reverse("application_status"))
+        self.send_register("dietitian")
+        DietitianProfile.objects.update(specialty="Sports")
         self.assertRedirects(self.send_login("new@example.com"), reverse("application_status"))
         self.assertNotIn("_auth_user_id", self.client.session)
 
@@ -159,6 +160,7 @@ class ProfileAndApprovalTests(AccountTestCase):
 
     def test_only_admin_can_approve(self):
         dietitian = self.make_dietitian("d@example.com", "pending")
+        DietitianProfile.objects.update(specialty="Sports")
         self.make_finished_user("u@example.com")
         self.make_user("a@example.com", "admin")
         url = reverse("review_dietitian", args=[dietitian.id])
@@ -176,60 +178,6 @@ class ProfileAndApprovalTests(AccountTestCase):
         self.assertEqual(dietitian.status, "approved")
         self.assertContains(self.client.get(reverse("admin_dashboard")), "No pending requests.")
 
-    # Send the "Apply for dietitian access" form.
-    def send_application(self, email, specialty="Sports"):
-        return self.client.post(reverse("apply_dietitian"), {
-            "specialty": specialty, "experience": "4", "email": email, "institution": "DU",
-        })
-
-    def test_waiting_dietitian_can_save_own_details(self):
-        self.send_register("dietitian")
-        self.assertContains(self.send_application("New@example.com"), "Thank you")
-        profile = DietitianProfile.objects.get()
-        self.assertEqual((profile.specialty, profile.experience_years), ("Sports", 4))
-        # It also works from another browser after logging in there.
-        self.client = Client()
-        self.send_login("new@example.com")
-        self.send_application("new@example.com", "Clinical")
-        profile.refresh_from_db()
-        self.assertEqual(profile.specialty, "Clinical")
-
-    def test_nobody_else_can_save_details(self):
-        dietitian = self.make_dietitian("d@example.com", "pending")
-        # A visitor, a wrong password, another dietitian and a normal user.
-        self.assertContains(self.send_application("d@example.com"), "Nothing was saved")
-        self.send_login("d@example.com", "wrong")
-        self.assertContains(self.send_application("d@example.com"), "Nothing was saved")
-        self.send_register("dietitian")
-        self.assertContains(self.send_application("d@example.com"), "Nothing was saved")
-        self.make_finished_user("u@example.com")
-        self.send_login("u@example.com")
-        self.assertContains(self.send_application("d@example.com"), "Nothing was saved")
-        dietitian.refresh_from_db()
-        self.assertEqual(dietitian.specialty, "")
-        self.assertFalse(DietitianProfile.objects.exclude(specialty="").exists())
-
-    def test_details_cannot_change_after_the_decision(self):
-        self.send_register("dietitian")
-        for status in ["approved", "rejected"]:
-            DietitianProfile.objects.update(status=status)
-            self.assertContains(self.send_application("new@example.com"), "Nothing was saved")
-
-    def test_status_page_is_only_for_waiting_and_approved_dietitians(self):
-        status_page = reverse("application_status")
-        self.assertRedirects(self.client.get(status_page), reverse("login"))
-        self.send_register("dietitian")
-        self.assertNotContains(self.client.get(status_page), "certificates")
-        DietitianProfile.objects.update(status="rejected")
-        self.assertRedirects(self.client.get(status_page), reverse("login"))
-        self.assertContains(self.send_login("new@example.com"), "was not approved")
-        self.assertNotContains(self.send_login("new@example.com", "wrong"), "was not approved")
-        # A normal user goes back to the own start page.
-        self.make_finished_user("u@example.com")
-        self.send_login("u@example.com")
-        response = self.client.get(status_page, follow=True)
-        self.assertEqual(response.redirect_chain[-1][0], reverse("overview"))
-
     def test_setup_weight_is_the_first_weight_entry(self):
         self.send_register("user")
         self.client.post(reverse("profile_step_1"), {"height_cm": "160", "save_and_exit": ""})
@@ -243,11 +191,141 @@ class ProfileAndApprovalTests(AccountTestCase):
         self.client.post(reverse("profile_step_1"), answers)
         self.assertEqual(WeightEntry.objects.get().weight_kg, 71)
 
-    def test_status_page_shows_approval(self):
+
+# Tests for the application of a dietitian: sign up, details, approval and login.
+class DietitianApplicationTests(AccountTestCase):
+
+    def setUp(self):
+        self.details_page = reverse("apply_dietitian")
+        self.status_page = reverse("application_status")
+
+    # Send the application details form.
+    def send_details(self, **changes):
+        details = {"specialty": "Sports", "experience_years": "4", "institution": "DU"}
+        return self.client.post(self.details_page, {**details, **changes})
+
+    def test_whole_flow(self):
+        # The link on the login page opens the "Dietitian" tab.
+        link = reverse("register") + "?type=dietitian"
+        self.assertContains(self.client.get(reverse("login")), f'href="{link}"')
+        self.assertTrue(self.client.get(link).context["is_dietitian"])
+        self.assertFalse(self.client.get(reverse("register")).context["is_dietitian"])
+
+        # Sign up, fill in the details and wait.
+        self.assertRedirects(self.send_register("dietitian"), self.details_page)
+        self.assertRedirects(self.send_details(), self.status_page)
+        self.assertContains(self.client.get(self.status_page), "Awaiting Verification")
+        profile = DietitianProfile.objects.get()
+        self.assertEqual(
+            (profile.specialty, profile.experience_years, profile.institution), ("Sports", 4, "DU")
+        )
+        self.assertRedirects(self.send_login("new@example.com"), self.status_page)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+        # The admin sees and approves the dietitian.
+        admin = Client()
+        admin.force_login(self.make_user("a@example.com", "admin"))
+        page = admin.get(reverse("admin_dashboard"))
+        self.assertEqual(page.context["pending_count"], 1)
+        self.assertContains(page, "Sports | 4 yrs experience")
+        admin.post(reverse("review_dietitian", args=[profile.id]), {"decision": "approved"})
+
+        # Now the dietitian can log in.
+        self.assertContains(self.client.get(self.status_page), "verified!")
+        self.assertRedirects(self.send_login("new@example.com"), reverse("dietitian_dashboard"))
+
+    def test_leaving_after_sign_up_and_coming_back_later(self):
         self.send_register("dietitian")
-        self.assertContains(self.client.get(reverse("application_status")), "Awaiting Verification")
-        DietitianProfile.objects.update(status="approved")
-        self.assertContains(self.client.get(reverse("application_status")), "verified!")
+        # Opening the status page without details leads to the details page.
+        self.assertRedirects(self.client.get(self.status_page), self.details_page)
+
+        # The admin does not see the dietitian yet, and cannot approve or reject.
+        admin = Client()
+        admin.force_login(self.make_user("a@example.com", "admin"))
+        page = admin.get(reverse("admin_dashboard"))
+        self.assertEqual((page.context["pending_count"], len(page.context["waiting"])), (0, 0))
+        profile = DietitianProfile.objects.get()
+        for decision in ["approved", "rejected"]:
+            response = admin.post(
+                reverse("review_dietitian", args=[profile.id]), {"decision": decision}
+            )
+            self.assertEqual(response.status_code, 404)
+        profile.refresh_from_db()
+        self.assertEqual(profile.status, "pending")
+
+        # Later, in another browser, signing in leads to the details page.
+        self.client = Client()
+        self.assertRedirects(self.client.get(self.details_page), self.status_page, target_status_code=302)
+        response = self.send_login("new@example.com")
+        self.assertRedirects(response, self.status_page, target_status_code=302)
+        self.assertRedirects(self.client.get(self.status_page), self.details_page)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.send_details()
+        self.assertEqual(admin.get(reverse("admin_dashboard")).context["pending_count"], 1)
+
+    def test_bad_details_are_not_saved(self):
+        self.send_register("dietitian")
+        for changes in [{"specialty": " "}, {"experience_years": "-1"}, {"experience_years": "81"},
+                        {"experience_years": ""}, {"institution": ""}]:
+            self.assertContains(self.send_details(**changes), "application-message")
+        self.assertEqual(DietitianProfile.objects.get().specialty, "")
+        # The answers stay in the form.
+        self.assertContains(self.send_details(institution=""), 'value="Sports"')
+
+    def test_other_people_cannot_open_or_save_details(self):
+        waiting = self.make_dietitian("d@example.com", "pending")
+        self.make_dietitian("ok@example.com", "approved")
+        self.make_finished_user("u@example.com")
+        self.make_user("a@example.com", "admin")
+        # Where everybody ends: a visitor first, and then the accounts after logging in.
+        last_pages = [
+            (None, reverse("login")),
+            ("u@example.com", reverse("overview")),
+            ("a@example.com", reverse("admin_dashboard")),
+            ("ok@example.com", self.status_page),
+        ]
+        for email, last_page in last_pages:
+            self.client = Client()
+            if email:
+                self.send_login(email)
+            for response in [self.client.get(self.details_page), self.send_details()]:
+                self.assertRedirects(response, self.status_page, fetch_redirect_response=False)
+            response = self.client.get(self.details_page, follow=True)
+            self.assertEqual(response.redirect_chain[-1][0], last_page)
+        # A wrong password does not open the page of the waiting dietitian.
+        self.client = Client()
+        self.send_login("d@example.com", "wrong")
+        self.send_details()
+        waiting.refresh_from_db()
+        self.assertEqual(waiting.specialty, "")
+        self.assertFalse(DietitianProfile.objects.exclude(specialty="").exists())
+
+    def test_waiting_dietitian_only_saves_own_details(self):
+        other = self.make_dietitian("d@example.com", "pending")
+        self.send_register("dietitian")
+        self.send_details(user=other.user_id, status="approved", email="d@example.com")
+        other.refresh_from_db()
+        self.assertEqual(other.specialty, "")
+        own = DietitianProfile.objects.get(user__email="new@example.com")
+        self.assertEqual((own.specialty, own.status), ("Sports", "pending"))
+
+    def test_details_cannot_change_after_the_decision(self):
+        self.send_register("dietitian")
+        for status in ["approved", "rejected"]:
+            DietitianProfile.objects.update(status=status)
+            self.send_details()
+            self.assertEqual(DietitianProfile.objects.get().specialty, "")
+
+    def test_rejected_dietitian(self):
+        self.send_register("dietitian")
+        self.send_details()
+        DietitianProfile.objects.update(status="rejected")
+        self.assertRedirects(self.client.get(self.status_page), reverse("login"))
+        response = self.client.get(self.details_page, follow=True)
+        self.assertEqual(response.redirect_chain[-1][0], reverse("login"))
+        self.assertContains(self.send_login("new@example.com"), "was not approved")
+        self.assertNotContains(self.send_login("new@example.com", "wrong"), "was not approved")
+        self.assertNotIn("_auth_user_id", self.client.session)
 
 
 # Tests for changing the password.

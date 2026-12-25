@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from .models import (
     CalorieLimit,
+    DietitianProfile,
     Food,
     Meal,
     MealPlan,
@@ -83,12 +84,16 @@ class LoginForm(forms.Form):
     remember = forms.BooleanField(required=False)
 
 
-# Checks the "Apply for dietitian access" form on the login page.
-class DietitianApplicationForm(forms.Form):
+# Checks the application details page of a waiting dietitian. The answers can be empty
+# in the table, but not in this form.
+class DietitianApplicationForm(forms.ModelForm):
     specialty = forms.CharField(max_length=100)
-    experience = forms.IntegerField(min_value=0, max_value=80)
-    email = forms.EmailField()
+    experience_years = forms.IntegerField(min_value=0, max_value=80)
     institution = forms.CharField(max_length=150)
+
+    class Meta:
+        model = DietitianProfile
+        fields = ["specialty", "experience_years", "institution"]
 
 
 # Profile setup step 1: about you.

@@ -42,7 +42,7 @@ Short names in the tables:
 - **Forms** are classes in `tracker/forms.py`, and **tables** are classes in `tracker/models.py`.
 - A star (*) means that another part uses it too.
 
-### Accounts: register, login, profile setup and passwords
+### Accounts: register, login, dietitian application, profile setup and passwords
 
 | What | Where |
 | --- | --- |

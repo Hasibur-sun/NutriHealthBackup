@@ -169,7 +169,7 @@
           <div class="request_card">
             <div>
               <h3>{{ person.get_full_name|default:person.email }} <span class="pill_soft">Lic #{{ person.dietitianprofile.registration_number }}</span></h3>
-              <p class="meta">{% if person.dietitianprofile.specialty %}{{ person.dietitianprofile.specialty }} | {{ person.dietitianprofile.experience_years }} yrs experience | {% endif %}{{ person.email }}</p>
+              <p class="meta">{{ person.dietitianprofile.specialty }} | {{ person.dietitianprofile.experience_years }} yrs experience | {{ person.email }}</p>
             </div>
             <form class="actions" action="{% url 'review_dietitian' person.dietitianprofile.id %}" method="post">
               {% csrf_token %}

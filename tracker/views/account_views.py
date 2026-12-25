@@ -36,6 +36,7 @@ def home(request):
 
 
 # Show the registration page and create user or dietitian accounts.
+# /register/?type=dietitian opens the page with the "Dietitian" tab selected.
 def register(request):
     if request.user.is_authenticated:
         return redirect(get_start_page(request.user))
@@ -43,7 +44,8 @@ def register(request):
     user_form = RegisterForm()
     dietitian_form = DietitianRegisterForm()
     # Anything that is not "dietitian" becomes a normal user, never an admin.
-    is_dietitian = request.POST.get("account-type") == "dietitian"
+    account_type = request.POST.get("account-type") or request.GET.get("type")
+    is_dietitian = account_type == "dietitian"
 
     if request.method == "POST" and is_dietitian:
         dietitian_form = DietitianRegisterForm(request.POST)
@@ -53,8 +55,9 @@ def register(request):
             DietitianProfile.objects.create(
                 user=user, registration_number=data["professional_id"]
             )
+            # Remember who is asking. The dietitian is not logged in yet.
             request.session["applicant_id"] = user.id
-            return redirect("application_status")
+            return redirect("apply_dietitian")
     elif request.method == "POST":
         user_form = RegisterForm(request.POST)
         if user_form.is_valid():
@@ -123,47 +126,39 @@ def logout_page(request):
     return redirect("login")
 
 
-# Save the "Apply for dietitian access" form that is on the login page.
-@require_POST
+# Return the dietitian profile of the person who is asking, or None.
+# applicant_id is saved in the session when a waiting dietitian registers or signs in.
+def get_applicant(request):
+    applicant_id = request.user.id or request.session.get("applicant_id")
+    return DietitianProfile.objects.filter(user_id=applicant_id).first()
+
+
+# Show and save the application details. Only a waiting dietitian can do this.
 def apply_dietitian(request):
-    application_form = DietitianApplicationForm(request.POST)
-    message = ""
-    if application_form.is_valid():
-        data = application_form.cleaned_data
-        # applicant_id is saved in the session when a waiting dietitian registers or
-        # logs in from this browser. Without it, no row is found and nothing is saved.
-        saved = DietitianProfile.objects.filter(
-            user_id=request.session.get("applicant_id"),
-            user__email=data["email"].lower(),
-            status="pending",
-        ).update(
-            specialty=data["specialty"],
-            experience_years=data["experience"],
-            institution=data["institution"],
-        )
-        if saved:
-            message = "Thank you. The admin will see these details."
-        else:
-            message = (
-                "Nothing was saved. First create a dietitian account or sign in "
-                "with your dietitian email, then send this form again."
-            )
-    return render(request, "tracker/accounts/login.html", {
-        "form": LoginForm(),
-        "application_form": application_form,
-        "application_message": message,
-        "selected_role": "dietitian",
-    })
+    profile = get_applicant(request)
+    if profile is None or profile.status != "pending":
+        # The status view sends everybody else to the right page.
+        return redirect("application_status")
+
+    form = DietitianApplicationForm(instance=profile)
+    if request.method == "POST":
+        form = DietitianApplicationForm(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            return redirect("application_status")
+    return render(request, "tracker/accounts/application_details.html", {"form": form})
 
 
 # Show a waiting or approved dietitian the status of the application.
 # Everybody else goes to the login page.
 def application_status(request):
-    applicant_id = request.user.id or request.session.get("applicant_id")
-    profile = DietitianProfile.objects.filter(user_id=applicant_id).first()
+    profile = get_applicant(request)
     if profile and profile.status == "approved":
         return render(request, "tracker/accounts/application_approved.html")
     if profile and profile.status == "pending":
+        # The specialty is empty until the details are filled in.
+        if not profile.specialty:
+            return redirect("apply_dietitian")
         return render(request, "tracker/accounts/application_status.html")
     # Log out a rejected dietitian. Otherwise the login page would send them back here.
     if request.user.is_authenticated and request.user.role == "dietitian":

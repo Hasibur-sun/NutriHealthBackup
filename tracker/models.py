@@ -121,7 +121,8 @@ class DietitianProfile(models.Model):
     registration_number = models.CharField(max_length=50)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
 
-    # These come from the "Apply for dietitian access" form on the login page.
+    # These come from the application details page. They are empty until the
+    # dietitian fills in that page.
     specialty = models.CharField(max_length=100, blank=True)
     experience_years = models.PositiveSmallIntegerField(null=True, blank=True)
     institution = models.CharField(max_length=150, blank=True)

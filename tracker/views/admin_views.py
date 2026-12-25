@@ -44,6 +44,11 @@ def search_people(people, search):
     return people
 
 
+# Return the waiting dietitians who have filled in their application details.
+def get_waiting_dietitians():
+    return DietitianProfile.objects.filter(status="pending").exclude(specialty="")
+
+
 # Read the two report filters. Unknown values become "week" and "regular".
 def read_report_filters(request):
     period = request.GET.get("period")
@@ -59,7 +64,7 @@ def read_report_filters(request):
 def show_admin_page(request, user_form=None, food_form=None):
     search = request.GET.get("q", "").strip()
     users = User.objects.filter(role="user").select_related("profile")
-    waiting = User.objects.filter(role="dietitian", dietitianprofile__status="pending")
+    waiting = User.objects.filter(dietitianprofile__in=get_waiting_dietitians())
     approved = DietitianProfile.objects.filter(status="approved")
     period, user_type = read_report_filters(request)
     return render(request, "tracker/admin/admin_dashboard.html", {
@@ -153,7 +158,7 @@ def assign_dietitian(request, user_id):
 def review_dietitian(request, dietitian_id):
     if not is_admin(request.user):
         return redirect(get_start_page(request.user))
-    dietitian = get_object_or_404(DietitianProfile, id=dietitian_id, status="pending")
+    dietitian = get_object_or_404(get_waiting_dietitians(), id=dietitian_id)
     decision = request.POST.get("decision")
     if decision in ["approved", "rejected"]:
         dietitian.status = decision

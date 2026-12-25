@@ -123,7 +123,9 @@ class AdminTests(AccountTestCase):
         self.assertEqual(Food.objects.count(), count)
 
     def test_search(self):
-        self.make_dietitian("wait@test.com", "pending")
+        waiting = self.make_dietitian("wait@test.com", "pending")
+        waiting.specialty = "Sports"
+        waiting.save()
         page = self.client.get(reverse("admin_dashboard") + "?q=wait")
         self.assertEqual([len(page.context["waiting"]), len(page.context["users"])], [1, 0])
         self.assertEqual(page.context["user_count"], 1)

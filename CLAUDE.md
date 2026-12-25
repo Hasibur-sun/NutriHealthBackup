@@ -158,9 +158,12 @@ Also:
   or a profile section changes.
 - Favorites: FavoriteFood (user, food). "Save" / "Saved" in the meal logger uses fetch().
 - Water entries have a "Delete" link that asks first.
-- Only a waiting dietitian who registered or logged in from the same browser can save the
-  "Apply for dietitian access" form (applicant_id in the session). The application status
-  page sends visitors and rejected dietitians to the login page.
+- Dietitian application: "Apply for dietitian access" on the login page opens
+  /register/?type=dietitian. After signing up, the dietitian fills in the details at
+  /dietitian/apply/ and then waits. Without details (empty specialty), signing in and the
+  status page lead to the details page, and the admin does not see the dietitian.
+- Only the waiting dietitian of this session (applicant_id) can save the details. The
+  status page sends visitors and rejected dietitians to the login page.
 - The start date of a saved plan cannot be changed. For another week, choose the date on
   the plan builder before changing anything else, or open it with ?start=2026-12-25.
 - The weight from profile step 1 is also today's WeightEntry.

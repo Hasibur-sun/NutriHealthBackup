@@ -1,0 +1,67 @@
+{% extends "base_password.html" %}
+{# The page after a dietitian creates an account. It has the same design as the login page. #}
+
+{% block meta %}<meta
+      name="description"
+      content="Tell NutriHealth about your work as a dietitian."
+    >{% endblock %}
+{% block title %}Application details — NutriHealth{% endblock %}
+{% block story_index %}YOUR JOURNEY{% endblock %}
+{% block story_title %}Your balance<br>starts here.{% endblock %}
+{% block story_copy %}Understand your nutrition, nourish your body, and build healthier habits at your own pace.{% endblock %}
+
+{% block panel %}
+          <p class="auth-kicker">NUTRIHEALTH ACCOUNT</p>
+          <h2 id="panel-title">Application details.</h2>
+          <p class="auth-intro">Tell us about your work, so the admin can review your application.</p>
+
+          <form class="application-form" action="{% url 'apply_dietitian' %}" method="post">
+            {% csrf_token %}
+            <div class="form-field">
+              <label for="dietitian-type">Dietitian specialty</label>
+              <input
+                id="dietitian-type"
+                name="specialty"
+                type="text"
+                maxlength="100"
+                value="{{ form.specialty.value|default_if_none:'' }}"
+                placeholder="e.g. Sports nutrition"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="dietitian-experience">Years of experience</label>
+              <input
+                id="dietitian-experience"
+                name="experience_years"
+                type="number"
+                value="{{ form.experience_years.value|default_if_none:'' }}"
+                min="0"
+                step="1"
+                placeholder="Years"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="dietitian-university">Medical college or university</label>
+              <input
+                id="dietitian-university"
+                name="institution"
+                type="text"
+                maxlength="150"
+                value="{{ form.institution.value|default_if_none:'' }}"
+                placeholder="Institution name"
+                required
+              >
+            </div>
+
+            <button class="button button-primary signin-button" type="submit">
+              Submit application
+            </button>
+            {% include "tracker/includes/form_errors.html" %}
+          </form>
+
+          <a class="back-link" href="{% url 'login' %}"><span aria-hidden="true">←</span> Back to sign in</a>
+{% endblock %}

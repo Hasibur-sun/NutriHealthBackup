@@ -122,70 +122,9 @@
             {% include "tracker/includes/form_errors.html" with form=form %}
           </form>
 
-          <details class="dietitian-application" {% if application_form %}open{% endif %}>
-            <summary>Apply for dietitian access</summary>
-            <form class="application-form" id="dietitian-application-form" action="{% url 'apply_dietitian' %}" method="post">
-              {% csrf_token %}
-              <div class="form-field">
-                <label for="dietitian-type">Dietitian specialty</label>
-                <input
-                  id="dietitian-type"
-                  name="specialty"
-                  type="text"
-                  value="{{ application_form.specialty.value|default_if_none:'' }}"
-                  placeholder="e.g. Sports nutrition"
-                  required
-                >
-              </div>
-
-              <div class="form-field">
-                <label for="dietitian-experience">Years of experience</label>
-                <input
-                  id="dietitian-experience"
-                  name="experience"
-                  type="number"
-                  value="{{ application_form.experience.value|default_if_none:'' }}"
-                  min="0"
-                  step="1"
-                  placeholder="Years"
-                  required
-                >
-              </div>
-
-              <div class="form-field">
-                <label for="dietitian-application-email">Email address</label>
-                <input
-                  id="dietitian-application-email"
-                  name="email"
-                  type="email"
-                  value="{{ application_form.email.value|default_if_none:'' }}"
-                  placeholder="you@example.com"
-                  autocomplete="email"
-                  required
-                >
-              </div>
-
-              <div class="form-field">
-                <label for="dietitian-university">Medical college or university</label>
-                <input
-                  id="dietitian-university"
-                  name="institution"
-                  type="text"
-                  value="{{ application_form.institution.value|default_if_none:'' }}"
-                  placeholder="Institution name"
-                  required
-                >
-              </div>
-
-              <button class="button button-primary signin-button" type="submit">
-                Submit application
-              </button>
-              {% if application_message %}
-                <p class="application-message" id="application-message" role="status">{{ application_message }}</p>
-              {% endif %}
-              {% include "tracker/includes/form_errors.html" with form=application_form %}
-            </form>
-          </details>
+          <div class="dietitian-application">
+            <a class="form-link" href="{% url 'register' %}?type=dietitian" style="display: block; width: fit-content; font-size: 13px; font-weight: 650">Apply for dietitian access</a>
+          </div>
 
           <p class="signup-prompt">New to NutriHealth? <a class="form-link" href="{% url 'register' %}">Create an account</a></p>
           <a class="back-link" href="{% url 'home' %}"><span aria-hidden="true">←</span> Back to home</a>
