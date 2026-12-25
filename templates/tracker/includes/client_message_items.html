@@ -1,4 +1,4 @@
-{# The messages on the client's page. new_messages in views.py uses this file too. #}
+{# The messages on the client's page. new_messages in message_views.py uses this file too. #}
 {% for message in chat_messages %}
                 {% if message.new_day %}<div class="message-date"><span>{% if message.new_day == today %}Today · {% endif %}{{ message.new_day|date:"j F Y" }}</span></div>{% endif %}
                 <article class="message-item {% if message.sender_id == request.user.id %}sent-message{% else %}received-message{% endif %}">

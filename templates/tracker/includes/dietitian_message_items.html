@@ -1,4 +1,4 @@
-{# The messages on the dietitian's page. new_messages in views.py uses this file too. #}
+{# The messages on the dietitian's page. new_messages in message_views.py uses this file too. #}
 {% for message in chat_messages %}
                         {% if message.new_day %}<div class="chat-date">
                             {{ message.new_day|date:"j F Y" }}
