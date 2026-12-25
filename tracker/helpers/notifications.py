@@ -1,7 +1,7 @@
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Notification
+from ..models import Notification
 from .nutrition import get_day_summary
 
 # Functions for the notifications of the users. The views call the first two.

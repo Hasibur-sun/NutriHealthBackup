@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
-from ..chat import get_initials, get_name
+from ..helpers.chat import get_initials, get_name
 from ..forms import HealthProfileForm, PersonalDetailsForm, PreferencesForm
 from ..models import DietitianProfile, Profile, User, WeightEntry
 

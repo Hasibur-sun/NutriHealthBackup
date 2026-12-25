@@ -1,7 +1,7 @@
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import Message, Profile
+from ..models import Message, Profile
 
 # Functions for the messages between a dietitian and a client.
 

@@ -8,7 +8,7 @@ from django.views.decorators.http import require_POST
 
 from ..forms import AddUserForm, AssignDietitianForm, FoodForm
 from ..models import DietitianProfile, Food, MealItem, Profile, User
-from ..reports import get_report
+from ..helpers.reports import get_report
 from .common import create_account, get_start_page
 
 # The admin page and its actions.

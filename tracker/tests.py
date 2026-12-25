@@ -10,8 +10,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 
-from .clients import get_client_info, get_review_queue, get_weight_history, search_clients
-from .habits import get_sleep_summary, get_water_summary, get_weight_summary
+from .helpers.clients import get_client_info, get_review_queue, get_weight_history, search_clients
+from .helpers.habits import get_sleep_summary, get_water_summary, get_weight_summary
 from .models import (
     CalorieLimit,
     DietitianProfile,
@@ -30,9 +30,9 @@ from .models import (
     WaterEntry,
     WeightEntry,
 )
-from .nutrition import get_daily_calories, get_day_summary, get_targets
-from .reports import get_report
-from .search import PAGES
+from .helpers.nutrition import get_daily_calories, get_day_summary, get_targets
+from .helpers.reports import get_report
+from .helpers.search import PAGES
 
 PASSWORD = "Green-Salad-42"
 

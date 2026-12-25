@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from .models import MealItem, User
+from ..models import MealItem, User
 
 # Functions for the reports on the admin page.
 

@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 from django.utils import timezone
 
-from .models import CalorieLimit, Meal, MealItem
+from ..models import CalorieLimit, Meal, MealItem
 
 # Functions that calculate targets and totals. The views use them.
 

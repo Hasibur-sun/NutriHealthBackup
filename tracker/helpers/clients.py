@@ -4,7 +4,7 @@ from math import ceil
 from django.utils import timezone
 
 from .meal_plans import get_current_plan
-from .models import Meal, Profile
+from ..models import Meal, Profile
 from .nutrition import get_age, get_calorie_limit, get_day_totals, get_meal_groups
 
 # Functions that collect the clients of a dietitian. The dietitian views use them.

@@ -20,14 +20,14 @@ from ..forms import (
     WaterForm,
     WeightForm,
 )
-from ..habits import (
+from ..helpers.habits import (
     get_bmi,
     get_habits_done,
     get_sleep_summary,
     get_water_summary,
     get_weight_summary,
 )
-from ..meal_plans import (
+from ..helpers.meal_plans import (
     filter_recipes,
     get_average_calories,
     get_current_plan,
@@ -49,9 +49,9 @@ from ..models import (
     WaterEntry,
     WeightEntry,
 )
-from ..notifications import check_calorie_limit
-from ..nutrition import get_daily_calories, get_day_summary, get_meal_groups
-from ..search import search_everything
+from ..helpers.notifications import check_calorie_limit
+from ..helpers.nutrition import get_daily_calories, get_day_summary, get_meal_groups
+from ..helpers.search import search_everything
 from .common import (
     get_start_page,
     is_ready_user,

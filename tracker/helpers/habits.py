@@ -3,7 +3,7 @@ from math import ceil
 
 from django.db.models import Sum
 
-from .models import SleepEntry, WaterEntry, WeightEntry
+from ..models import SleepEntry, WaterEntry, WeightEntry
 from .nutrition import get_age, get_percent
 
 # Functions that collect water, sleep and weight for one day. The views use them.

@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
-from .models import MealPlan, MealPlanItem, Recipe
+from ..models import MealPlan, MealPlanItem, Recipe
 
 # Functions for the 7-day meal plans. The views use them.
 

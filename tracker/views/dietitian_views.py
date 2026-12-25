@@ -6,8 +6,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from ..chat import count_unread, get_name, get_recent_messages
-from ..clients import (
+from ..helpers.chat import count_unread, get_name, get_recent_messages
+from ..helpers.clients import (
     count_clients_with_plan,
     get_client_info,
     get_clients,
@@ -18,7 +18,7 @@ from ..clients import (
     search_clients,
 )
 from ..forms import CalorieLimitForm, MealPlanForm, RecipeForm
-from ..meal_plans import (
+from ..helpers.meal_plans import (
     get_builder_days,
     get_empty_days,
     get_newest_plan,
@@ -27,8 +27,8 @@ from ..meal_plans import (
     save_plan,
 )
 from ..models import CalorieLimit, Meal, MealPlan, Recipe
-from ..notifications import add_notification, check_calorie_limit
-from ..nutrition import get_calorie_limit, get_percent
+from ..helpers.notifications import add_notification, check_calorie_limit
+from ..helpers.nutrition import get_calorie_limit, get_percent
 from .common import (
     get_own_client,
     get_start_page,

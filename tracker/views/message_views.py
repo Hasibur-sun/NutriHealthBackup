@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from ..chat import (
+from ..helpers.chat import (
     PAGE_SIZE,
     add_dates,
     count_unread,
@@ -16,10 +16,10 @@ from ..chat import (
     get_name,
     mark_as_read,
 )
-from ..clients import get_client_info
+from ..helpers.clients import get_client_info
 from ..forms import MessageForm
 from ..models import Message
-from ..notifications import add_notification
+from ..helpers.notifications import add_notification
 from .common import (
     get_own_client,
     get_start_page,

@@ -7,7 +7,7 @@ from django.utils.formats import date_format
 
 from .chat import get_conversation, get_name
 from .habits import format_minutes
-from .models import Food, Meal, MealPlan, Recipe, SleepEntry, WaterEntry, WeightEntry
+from ..models import Food, Meal, MealPlan, Recipe, SleepEntry, WaterEntry, WeightEntry
 
 # Functions for the search page. Each one searches one heading and returns rows
 # with a title, a detail and a link. icontains means: contains this text, in
