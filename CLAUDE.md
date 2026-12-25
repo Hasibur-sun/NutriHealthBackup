@@ -54,8 +54,8 @@ Also:
 - If something new must be shown, such as an error message or an empty list,
   reuse the existing styles and tell the user first.
 - If a feature cannot work without a design change, STOP and ask the user.
-- original_frontend/ is an untouched copy of the original frontend. Never edit it.
-- After each step, compare the changed pages with original_frontend/ at desktop,
+- docs/ is the untouched original frontend. GitHub Pages shows it. Never edit it.
+- After each step, compare the changed pages with docs/ at desktop,
   tablet and mobile widths, and tell the user about any visual difference.
 
 ## How to work
@@ -64,9 +64,8 @@ Also:
   how the code works in simple words.
 
 ## Decisions so far
-- Copy each page, CSS file and image into templates/ or static/ when its page is
-  converted. Delete an original only when nothing uses it any more. The GitHub
-  Pages demo needs the original files.
+- The original pages, CSS files and images were copied into templates/ and static/.
+  The originals are only in docs/, because the GitHub Pages demo needs them.
 - Users log in with their email. At registration, save the email as the username
   too, so Django's normal login works without a custom manager.
 - Dietitians who are waiting are not logged in; they see the application status

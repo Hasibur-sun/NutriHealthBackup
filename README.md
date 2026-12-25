@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/images/hero-salad.jpg" alt="A fresh bowl of greens and vegetables" width="760">
+  <img src="docs/assets/images/hero-salad.jpg" alt="A fresh bowl of greens and vegetables" width="760">
 
   <h1>🥗 NutriHealth</h1>
   <p><strong>Find your balance.</strong></p>
@@ -130,8 +130,7 @@ venv\Scripts\python manage.py test
 │   └── ...              # Calculations for meals, habits, plans, search and reports
 ├── templates/           # HTML pages
 ├── static/              # CSS, JavaScript and images
-├── original_frontend/   # Untouched copy of the original design
-└── *.html, *.css, assets/, Dietitian/   # Files of the GitHub Pages demo
+└── docs/                # Untouched original design, shown by GitHub Pages
 ```
 
 ## What is not finished
