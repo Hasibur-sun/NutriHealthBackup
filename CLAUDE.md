@@ -114,6 +114,8 @@ Also:
   the pages show "—". Uploading PDF guides is not connected yet.
 - Recipe photos use FileField, because ImageField needs the extra library Pillow. They
   are saved in media/, which is not in git.
+- Admin sidebar: it stays in place while the page scrolls (position: sticky in admin.css). The
+  user asked for this fix, in the CSS only.
 - Admin page: "Remove" makes a user inactive (is_active), and "Restore" undoes it. The
   meals and habits are kept. Dietitians do not see inactive clients.
 - "+ Add User" makes a temporary password, shown once in a message. Messages are kept

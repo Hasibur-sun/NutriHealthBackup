@@ -20,12 +20,13 @@ body {
 
 .sidebar {
   width: 220px;
+  height: 100vh;
   background: #ffffff;
   border-right: 1px solid #e4eaf2;
   padding: 20px 14px;
   display: flex;
   flex-direction: column;
-  display: sticky;
+  position: sticky;
   top: 0;
 }
 
