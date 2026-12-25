@@ -16,6 +16,16 @@ Read the project files before changing anything.
 - Use JavaScript only where it is needed.
 - Use one Django app called "tracker" unless there is a strong reason not to.
 
+## Folders (TEAM_GUIDE.md lists the files of each part)
+- tracker/views/: account_views.py, user_views.py, dietitian_views.py, admin_views.py and
+  message_views.py. common.py has only functions that more than one of them uses.
+- tracker/helpers/: calculations and searches. Views call them.
+- tracker/tests/: base.py has the shared setup, and one test file for each views file.
+- templates/tracker/: accounts/, user/, dietitian/, admin/ and includes/.
+- Shared files: common.py, base.py (tests), models.py, forms.py, urls.py and the base
+  templates. The team is asked before they change.
+- When a file moves or a new one is added, update TEAM_GUIDE.md.
+
 ## Project rules
 - Keep the design, colours, navigation names and responsive layout.
 - Move HTML into templates/ and CSS and images into static/.
@@ -80,24 +90,24 @@ Also:
   from each page when it is converted. Do not show made-up numbers as real data:
   show 0 or "—" until the real data exists.
 - Meals: Food, Meal and MealItem tables. The totals and targets are calculated in
-  tracker/nutrition.py. The meal logger JavaScript is in static/js/meals.js.
+  tracker/helpers/nutrition.py. The meal logger JavaScript is in static/js/meals.js.
 - Each meal row has small "Edit" and "Delete" links (small-link class).
 - TIME_ZONE is Asia/Dhaka, so use timezone.localdate() for "today".
 - Habits: WaterEntry, SleepEntry and WeightEntry tables. The calculations are in
-  tracker/habits.py. /habits/?date=2026-12-25 shows one day.
+  tracker/helpers/habits.py. /habits/?date=2026-12-25 shows one day.
 - Sleep and weight have one entry per user and date; saving again replaces it.
 - The newest weight is copied to the profile, because the calorie target uses it.
 - On the user pages, form errors use Django messages in a calorie-warning box.
 - Clients: Profile.dietitian is the assigned dietitian. The admin sets it with the
   "Assigned Dietitian" dropdown on the admin page. Only approved dietitians count.
 - CalorieLimit has one row per client and date. On a date with a limit, the limit
-  replaces the calculated calorie target everywhere (see tracker/nutrition.py).
-- The client calculations are in tracker/clients.py. A client of another dietitian
+  replaces the calculated calorie target everywhere (see tracker/helpers/nutrition.py).
+- The client calculations are in tracker/helpers/clients.py. A client of another dietitian
   gives a 404 page.
 - Every client has the same neutral picture (client.svg), because there are no photo
   uploads. Clients without a published meal plan are "Pending Plan".
 - Recipes and meal plans: Recipe, MealPlan (client + start date) and MealPlanItem
-  (day 1-7, meal, recipe). The plan functions are in tracker/meal_plans.py.
+  (day 1-7, meal, recipe). The plan functions are in tracker/helpers/meal_plans.py.
 - "Save Draft" hides a plan from the client. "Review & Assign" publishes it and needs
   at least one recipe on each of the 7 days.
 - The recipe form has no inputs for macros or cooking time, so these can be empty and
@@ -109,11 +119,11 @@ Also:
 - "+ Add User" makes a temporary password, shown once in a message. Messages are kept
   in the session, not in a cookie.
 - A food that is used in logged meals cannot be deleted.
-- Reports are in tracker/reports.py. A regular user logged meals on at least half of
+- Reports are in tracker/helpers/reports.py. A regular user logged meals on at least half of
   the days of the week or month.
 - Do not add a max attribute to number inputs that have no fixed width: the browser
   makes them narrower.
-- Messages: the Message table and tracker/chat.py. A client writes only to the assigned
+- Messages: the Message table and tracker/helpers/chat.py. A client writes only to the assigned
   dietitian. After a new assignment, the new dietitian does not see the old messages.
 - static/js/messages.js asks /messages/<id>/new/?after=<last id> every 5 seconds with
   fetch(), but not while the tab is hidden. No WebSockets. Sending is a normal POST form.
@@ -137,14 +147,14 @@ Also:
 - Forgot password uses Django's built-in class-based views (the user allowed this
   exception). They are set up in tracker/urls.py. The reset email is printed in the
   terminal (EMAIL_BACKEND in settings.py). All password pages share base_password.html.
-- Notifications: the Notification table and tracker/notifications.py. The views call
+- Notifications: the Notification table and tracker/helpers/notifications.py. The views call
   add_notification() for a message to a user and for a published meal plan, and
   check_calorie_limit() after saving a meal or a limit (once per day). No signals.
 - The popover gets its data from a context processor (see settings.py). Opening it calls
   /notifications/read/ from static/js/notifications.js. Dietitians have no popover.
-- Search: the boxes at the top open /search/?q=word (tracker/search.py), one page for all
+- Search: the boxes at the top open /search/?q=word (tracker/helpers/search.py), one page for all
   headings. Only on "My dietitian" does the box search the directory of that page.
-- "Pages" in the search is a fixed list (PAGES in search.py). Change it when an article
+- "Pages" in the search is a fixed list (PAGES in helpers/search.py). Change it when an article
   or a profile section changes.
 - Favorites: FavoriteFood (user, food). "Save" / "Saved" in the meal logger uses fetch().
 - Water entries have a "Delete" link that asks first.

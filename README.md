@@ -124,14 +124,16 @@ venv\Scripts\python manage.py test
 ├── tracker/             # The Django app
 │   ├── models.py        # Database tables
 │   ├── forms.py         # Checks the data that people send
-│   ├── views.py         # One function for each page or action
 │   ├── urls.py          # Addresses of the pages
-│   ├── tests.py         # Automatic tests
-│   └── ...              # Calculations for meals, habits, plans, search and reports
-├── templates/           # HTML pages
+│   ├── views/           # One function for each page or action, one file for each part
+│   ├── helpers/         # Calculations for meals, habits, plans, search and reports
+│   └── tests/           # Automatic tests
+├── templates/           # HTML pages: accounts, user, dietitian and admin
 ├── static/              # CSS, JavaScript and images
 └── docs/                # Untouched original design, shown by GitHub Pages
 ```
+
+Working on the project in a team? [TEAM_GUIDE.md](TEAM_GUIDE.md) shows the files of each part.
 
 ## What is not finished
 
