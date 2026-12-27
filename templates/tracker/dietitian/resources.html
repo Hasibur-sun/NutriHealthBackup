@@ -1,6 +1,6 @@
 {% extends "base_dietitian.html" %}
 {% load static %}
-{# The two PDF guides are fixed files. Uploading guides is not connected yet. #}
+{# Two PDF guides are fixed files in static/. The others are uploaded by dietitians. #}
 
 {% block title %}Resources | NutriHealth{% endblock %}
 
@@ -29,7 +29,7 @@
 
             <article class="sv-stat blue">
                 <small>Nutrition Guides</small>
-                <strong>02</strong>
+                <strong>{{ guide_count|stringformat:"02d" }}</strong>
             </article>
 
             <article class="sv-stat amber">
@@ -143,6 +143,40 @@
         <span class="resource-arrow">↗</span>
 
     </button>
+
+    <!-- UPLOADED GUIDES -->
+
+    {% for guide in guides %}
+    <button type="button"
+            class="resource-item resource-tile guide"
+            popovertarget="guide-{{ guide.id }}-viewer">
+
+        <div class="guide-cover nutrition-cover">
+            <small>NutriHealth</small>
+            <strong>{{ guide.title|truncatechars:24 }}</strong>
+            <span>PDF GUIDE</span>
+        </div>
+
+        <div class="resource-info">
+
+            <span class="resource-category">
+                Nutrition Guide
+            </span>
+
+            <h3>{{ guide.title }}</h3>
+
+            <p>PDF document · By {{ guide.get_author }}</p>
+
+            <span class="sv-badge mint">
+                Published
+            </span>
+
+        </div>
+
+        <span class="resource-arrow">↗</span>
+
+    </button>
+    {% endfor %}
 
     <!-- RECIPES -->
 
@@ -328,6 +362,82 @@
 
 
 <!-- =====================================
+     UPLOADED PDF VIEWERS
+====================================== -->
+
+{% for guide in guides %}
+<section popover="auto"
+         id="guide-{{ guide.id }}-viewer"
+         class="resource-viewer pdf-viewer">
+
+    <header class="viewer-header">
+
+        <div>
+
+            <span class="sv-badge mint">Published</span>
+
+            <h2>{{ guide.title }}</h2>
+
+            <p>{{ guide.description }}</p>
+
+        </div>
+
+        <button type="button"
+                class="viewer-close"
+                aria-label="Close guide"
+                popovertarget="guide-{{ guide.id }}-viewer"
+                popovertargetaction="hide">
+            ×
+        </button>
+
+    </header>
+
+    <div class="pdf-container">
+
+        <object data="{% url 'guide_file' guide.id %}"
+                type="application/pdf"
+                class="pdf-document">
+
+            <p>
+                <a href="{% url 'guide_file' guide.id %}"
+                   target="_blank"
+                   rel="noopener">
+                    Open the guide
+                </a>
+            </p>
+
+        </object>
+
+    </div>
+
+    <footer class="viewer-footer">
+
+        <span>PDF · By {{ guide.get_author }}</span>
+
+        <div class="viewer-actions">
+
+            <a href="{% url 'guide_file' guide.id %}"
+               target="_blank"
+               rel="noopener"
+               class="sv-outline">
+                Open PDF ↗
+            </a>
+
+            <a href="{% url 'guide_file' guide.id %}"
+               download
+               class="sv-btn">
+                Download PDF ↓
+            </a>
+
+        </div>
+
+    </footer>
+
+</section>
+{% endfor %}
+
+
+<!-- =====================================
      RECIPE VIEWERS
 ====================================== -->
 
@@ -469,7 +579,8 @@
 
                 <!-- GUIDE FORM -->
 
-                <form class="sv-form guide-form">
+                <form class="sv-form guide-form" action="{% url 'add_guide' %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
                     <button type="submit" hidden disabled></button>
 
                     <label for="guide-title">
@@ -480,6 +591,8 @@
                            id="guide-title"
                            name="title"
                            placeholder="Enter guide title"
+                           maxlength="100"
+                           value="{{ guide_form.title.value|default_if_none:'' }}"
                            required>
 
                     <label for="guide-description">
@@ -490,25 +603,26 @@
                               name="description"
                               rows="4"
                               placeholder="Brief description..."
-                              required></textarea>
+                              maxlength="300"
+                              required>{{ guide_form.description.value|default_if_none:'' }}</textarea>
 
                     <label class="file-upload"
                            for="guide-file">
 
                         <strong>↑ Choose Guide File</strong>
-                        <small>PDF document</small>
+                        <small id="guide-file-name">PDF document</small>
 
                     </label>
 
                     <input type="file"
                            id="guide-file"
-                           name="resource_file"
+                           name="file"
+                           onchange="document.getElementById('guide-file-name').textContent = this.files.length ? this.files[0].name : 'PDF document'"
                            accept=".pdf,application/pdf"
                            required>
 
-                    <button type="button"
-                            class="sv-btn review-button"
-                            popovertarget="upload-preview">
+                    <button type="submit"
+                            class="sv-btn review-button">
                         Review Upload →
                     </button>
 
@@ -641,23 +755,30 @@
      id="upload-preview"
      class="sv-popover">
 
-    <div class="popover-mark">{% if form.errors %}!{% else %}✓{% endif %}</div>
+    <div class="popover-mark">{% if form.errors or guide_form.errors %}!{% else %}✓{% endif %}</div>
 
-    <h2>{% if saved %}Recipe Uploaded{% elif form.errors %}Recipe Not Saved{% else %}Resource Ready for Upload{% endif %}</h2>
+    <h2>{% if saved == "guide" %}Guide Uploaded{% elif saved %}Recipe Uploaded{% elif form.errors %}Recipe Not Saved{% elif guide_form.errors %}Guide Not Saved{% else %}Resource Ready for Upload{% endif %}</h2>
 
-    {% if saved %}
+    {% if saved == "guide" %}
+    <p>Users can read it on their Recipes &amp; Guides page.</p>
+    {% elif saved %}
     <p>Clients can see it, and you can use it in meal plans.</p>
     {% elif form.errors %}
     {% for field in form %}{% for error in field.errors %}
     <p>{{ field.label }}: {{ error }}</p>
     {% endfor %}{% endfor %}
     <p>Please choose the photo again.</p>
+    {% elif guide_form.errors %}
+    {% for field in guide_form %}{% for error in field.errors %}
+    <p>{{ field.label }}: {{ error }}</p>
+    {% endfor %}{% endfor %}
+    <p>Please choose the file again.</p>
     {% else %}
     <p>Required fields have been completed.</p>
     {% endif %}
 
     <span class="sv-badge amber">
-        {% if saved %}Published{% elif form.errors %}Not saved{% else %}Pending upload{% endif %}
+        {% if saved %}Published{% elif form.errors or guide_form.errors %}Not saved{% else %}Pending upload{% endif %}
     </span>
 
     <button type="button"
@@ -669,9 +790,9 @@
 
 </div>
 
-{% if saved or form.errors %}
+{% if saved or form.errors or guide_form.errors %}
 <script>
-    // Show the result of saving a recipe in the pop-up.
+    // Show the result of saving a recipe or a guide in the pop-up.
     document.getElementById("upload-preview").showPopover();
 </script>
 {% endif %}

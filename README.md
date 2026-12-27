@@ -32,9 +32,9 @@ The website is built with Django and saves its data in a SQLite database.
 
 | Role | Features |
 | --- | --- |
-| **User** | Set up a profile, log meals, save favorite foods, track water, sleep and weight, see calorie trends and download a CSV report, view meal plans and recipes, message the assigned dietitian, get notifications, and search. |
-| **Dietitian** | See the assigned clients, set a daily calorie limit, make 7-day meal plans, add recipes, and send messages and recommendations. |
-| **Admin** | Add, remove and restore users, assign dietitians, approve or reject dietitians, manage foods, and see reports. |
+| **User** | Set up a profile, log meals, add their own foods, see a tick for each logged meal in the meal plan, save favorite foods, track water, sleep and weight, see calorie trends and download a CSV report, view meal plans and recipes, message the assigned dietitian and attach a file, upload a profile photo, ask for another dietitian, get notifications, and search. |
+| **Dietitian** | See the assigned clients, set a daily calorie limit, make 7-day meal plans, add recipes and PDF guides, and send messages and recommendations. |
+| **Admin** | Add, remove and restore users, assign dietitians, approve, reject, remove and restore dietitians, add, edit and delete foods, see and download reports, and read the messages from the Contact page. |
 
 Each user sees only their own data, and each dietitian sees only their own clients.
 
@@ -123,11 +123,12 @@ venv\Scripts\python manage.py test
 ├── nutrihealth/         # Settings and main addresses
 ├── tracker/             # The Django app
 │   ├── models.py        # Database tables
-│   ├── forms.py         # Checks the data that people send
 │   ├── urls.py          # Addresses of the pages
-│   ├── views/           # One function for each page or action, one file for each part
-│   ├── helpers/         # Calculations for meals, habits, plans, search and reports
-│   └── tests/           # Automatic tests
+│   ├── user_food/       # Overview, meals, meal plans, recipes and search
+│   ├── user_health/     # Habits, my dietitian, profile and notifications
+│   ├── dietitian/       # Dietitian pages and messages
+│   ├── admin_panel/     # Admin page and accounts
+│   └── shared/          # Code that several parts use
 ├── templates/           # HTML pages: accounts, user, dietitian and admin
 ├── static/              # CSS, JavaScript and images
 └── docs/                # Untouched original design, shown by GitHub Pages
@@ -139,14 +140,14 @@ Working on the project in a team? [TEAM_GUIDE.md](TEAM_GUIDE.md) shows the files
 
 - Reset emails appear in the terminal. They are not sent to a real mailbox.
 - Reminder choices are saved, but no reminders are sent.
-- Profile photos, message attachments and new PDF guides cannot be uploaded.
+- Dietitians cannot attach files to messages or upload a profile photo.
 - Appointments, deep sleep, sleep efficiency and movement have no data yet.
 - Only metric units and the Asia/Dhaka time zone work.
 - Meals are logged for the current time. A date in the past cannot be chosen.
-- Users cannot choose a dietitian. Only the admin assigns one.
-- Recipes and calorie limits cannot be deleted, and foods and recipes cannot be edited.
-- The approval of a dietitian cannot be taken back.
-- The "Contact", "Terms" and "Privacy Policy" links have no pages yet.
+- Users can ask for a dietitian, but the admin assigns one.
+- Recipes and calorie limits cannot be deleted, and recipes cannot be edited.
+- Users cannot edit or delete the foods they added themselves.
+- Uploaded PDF guides cannot be edited or deleted.
 - The settings are for a local computer (`DEBUG = True`), not for a public server.
 
 ## Built with

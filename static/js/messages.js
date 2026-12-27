@@ -59,11 +59,11 @@ async function checkMessages() {
   }
 }
 
-// Files cannot be sent yet, so say it instead of losing the file silently.
+// Show the name of the chosen file. It is sent together with the message.
 if (fileInput) {
   fileInput.addEventListener("change", function () {
-    fileInput.value = "";
-    document.getElementById("composer-status").textContent = "Files cannot be sent. Please write a message.";
+    const file = fileInput.files[0];
+    document.getElementById("composer-status").textContent = file ? "Attached: " + file.name : "";
   });
 }
 

@@ -1,0 +1,62 @@
+{% extends "base_password.html" %}
+{# The Contact page. The admin reads the messages on the admin page. #}
+
+{% block meta %}<meta
+      name="description"
+      content="Send a message to the NutriHealth admin."
+    >{% endblock %}
+{% block title %}Contact — NutriHealth{% endblock %}
+{% block story_index %}YOUR JOURNEY{% endblock %}
+{% block story_title %}Your balance<br>starts here.{% endblock %}
+{% block story_copy %}Understand your nutrition, nourish your body, and build healthier habits at your own pace.{% endblock %}
+
+{% block panel %}
+          <p class="auth-kicker">CONTACT</p>
+          <h2 id="panel-title">Write to us.</h2>
+          {% if sent %}
+          <p class="auth-intro" role="status">Thank you. Your message was sent to the NutriHealth admin.</p>
+          {% else %}
+          <p class="auth-intro">Ask a question or tell us about a problem. The NutriHealth admin reads your message.</p>
+
+          <form class="application-form" action="{% url 'contact' %}" method="post">
+            {% csrf_token %}
+            <div class="form-field">
+              <label for="contact-name">Your name</label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                maxlength="100"
+                value="{{ form.name.value|default_if_none:'' }}"
+                placeholder="Your full name"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="contact-email">Email address</label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                maxlength="150"
+                value="{{ form.email.value|default_if_none:'' }}"
+                placeholder="you@example.com"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="contact-text">Message</label>
+              <textarea id="contact-text" name="text" rows="5" maxlength="2000" placeholder="Write your message" required>{{ form.text.value|default_if_none:'' }}</textarea>
+            </div>
+
+            <button class="button button-primary signin-button" type="submit">
+              Send message
+            </button>
+            {% include "tracker/includes/form_errors.html" %}
+          </form>
+          {% endif %}
+
+          <a class="back-link" href="{% url 'home' %}"><span aria-hidden="true">←</span> Back to home</a>
+{% endblock %}

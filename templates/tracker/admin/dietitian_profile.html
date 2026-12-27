@@ -1,0 +1,11 @@
+{# The profile of one dietitian. It opens when the admin clicks "View Profile". #}
+<details>
+  <summary class="btn_outline_small">View Profile</summary>
+  <p class="meta">Email: {{ person.email }}</p>
+  <p class="meta">Registration number: {{ person.dietitianprofile.registration_number }}</p>
+  <p class="meta">Specialty: {{ person.dietitianprofile.specialty|default:"—" }}</p>
+  <p class="meta">Experience: {% if person.dietitianprofile.experience_years is None %}—{% else %}{{ person.dietitianprofile.experience_years }} years{% endif %}</p>
+  <p class="meta">Medical college or university: {{ person.dietitianprofile.institution|default:"—" }}</p>
+  <p class="meta">Joined: {{ person.date_joined|date:"j M Y" }}</p>
+  <p class="meta">Assigned users: {{ person.client_profiles.count }}</p>
+</details>

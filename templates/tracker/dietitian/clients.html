@@ -173,7 +173,7 @@
 
                     <div class="client-identity">
 
-                        <img src="{% static 'dietitian/image/clients/client.svg' %}"
+                        <img src="{{ client.profile.get_photo_url }}" style="object-fit: cover"
                              class="client-photo"
                              alt="">
 

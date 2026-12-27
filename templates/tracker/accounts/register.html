@@ -8,8 +8,8 @@
 
 {% block title %}Create an account — NutriHealth{% endblock %}
 
-{% block css %}<link rel="stylesheet" href="{% static 'css/login.css' %}">
-    <link rel="stylesheet" href="{% static 'css/register.css' %}">{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/accounts/login.css' %}">
+    <link rel="stylesheet" href="{% static 'css/accounts/register.css' %}">{% endblock %}
 
 {% block body_attributes %} class="registration-page"{% endblock %}
 
@@ -126,7 +126,7 @@
 
             <label class="terms-option" for="terms-user">
               <input id="terms-user" name="terms" type="checkbox" required>
-              <span>I agree to the <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</span>
+              <span>I agree to the <a href="{% url 'terms' %}" target="_blank" rel="noopener">Terms</a> and <a href="{% url 'privacy' %}" target="_blank" rel="noopener">Privacy Policy</a>.</span>
             </label>
 
             <button class="button button-primary registration-submit" type="submit" style="font-family: inherit; line-height: inherit; cursor: pointer">Create account</button>
@@ -205,7 +205,7 @@
 
             <label class="terms-option" for="terms-dietitian">
               <input id="terms-dietitian" name="terms" type="checkbox" required>
-              <span>I agree to the <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</span>
+              <span>I agree to the <a href="{% url 'terms' %}" target="_blank" rel="noopener">Terms</a> and <a href="{% url 'privacy' %}" target="_blank" rel="noopener">Privacy Policy</a>.</span>
             </label>
 
             <button class="button button-primary registration-submit" type="submit">Create account</button>

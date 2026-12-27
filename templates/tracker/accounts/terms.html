@@ -1,0 +1,30 @@
+{% extends "base_password.html" %}
+{# The terms of use. The register page links here. #}
+
+{% block meta %}<meta
+      name="description"
+      content="The terms of use of NutriHealth."
+    >{% endblock %}
+{% block title %}Terms — NutriHealth{% endblock %}
+{% block story_index %}YOUR JOURNEY{% endblock %}
+{% block story_title %}Your balance<br>starts here.{% endblock %}
+{% block story_copy %}Understand your nutrition, nourish your body, and build healthier habits at your own pace.{% endblock %}
+
+{% block panel %}
+          <p class="auth-kicker">TERMS OF USE</p>
+          <h2 id="panel-title">Terms.</h2>
+          <p class="auth-intro">NutriHealth is a student project for a university Web Programming course.</p>
+
+          <div class="legal-text">
+            <h3>Your account</h3>
+            <p>Use your own name and email, and keep your password secret. One person should have one account.</p>
+            <h3>Not medical advice</h3>
+            <p>The calorie targets are estimates, and the nutrition values are approximate. They do not replace a doctor. Talk to a doctor before you change your diet, if you are ill or pregnant.</p>
+            <h3>Dietitians</h3>
+            <p>The admin checks each application before a dietitian can log in. Dietitians are responsible for their advice.</p>
+            <h3>Fair use</h3>
+            <p>Be polite in messages, and only upload files that you are allowed to share. The admin can remove an account that breaks these rules.</p>
+          </div>
+
+          <a class="back-link" href="{% url 'home' %}"><span aria-hidden="true">←</span> Back to home</a>
+{% endblock %}

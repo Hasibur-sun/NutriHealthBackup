@@ -9,7 +9,7 @@
                 {% for row in conversations %}
                 {% if row.user.id == partner.id %}<label for="chat-nusrat" class="conversation-item">{% else %}<a href="{% url 'dietitian_conversation' row.user.id %}" class="conversation-item">{% endif %}
 
-                    <img src="{% static 'dietitian/image/clients/client.svg' %}"
+                    <img src="{{ row.user.profile.get_photo_url }}" style="object-fit: cover"
                          alt="{{ row.name }}">
 
                     <div>

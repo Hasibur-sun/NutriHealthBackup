@@ -48,7 +48,7 @@
                     {% if partner %}
                     <header class="chat-header">
 
-                        <img src="{% static 'dietitian/image/clients/client.svg' %}"
+                        <img src="{{ partner.profile.get_photo_url }}" style="object-fit: cover"
                              alt="{{ partner_name }}">
 
                         <div>

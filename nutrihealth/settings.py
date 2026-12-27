@@ -76,7 +76,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 # Gives the user pages their notifications.
-                'tracker.helpers.notifications.notifications',
+                'tracker.shared.notifications.notifications',
             ],
         },
     },

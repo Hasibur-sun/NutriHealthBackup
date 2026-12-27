@@ -1,0 +1,32 @@
+{% extends "base_password.html" %}
+{# The privacy policy. The register page links here. #}
+
+{% block meta %}<meta
+      name="description"
+      content="How NutriHealth uses your data."
+    >{% endblock %}
+{% block title %}Privacy Policy — NutriHealth{% endblock %}
+{% block story_index %}YOUR JOURNEY{% endblock %}
+{% block story_title %}Your balance<br>starts here.{% endblock %}
+{% block story_copy %}Understand your nutrition, nourish your body, and build healthier habits at your own pace.{% endblock %}
+
+{% block panel %}
+          <p class="auth-kicker">PRIVACY POLICY</p>
+          <h2 id="panel-title">Your data.</h2>
+          <p class="auth-intro">This page explains what NutriHealth saves and who can see it.</p>
+
+          <div class="legal-text">
+            <h3>What we save</h3>
+            <p>Your name, email, profile answers, meals, water, sleep, weight, messages and the files you upload.</p>
+            <h3>Your password</h3>
+            <p>We save only a hash of your password. Nobody can read the password itself.</p>
+            <h3>Who can see it</h3>
+            <p>You see your own data. Your assigned dietitian sees your profile, photo, meals, habits and your messages with them. The admin sees your name, email, goal, dietitian and average calories, and the messages from the Contact page.</p>
+            <h3>Sharing</h3>
+            <p>NutriHealth does not sell your data or show advertisements.</p>
+            <h3>Questions</h3>
+            <p>Use the <a href="{% url 'contact' %}">Contact page</a> to ask about your data.</p>
+          </div>
+
+          <a class="back-link" href="{% url 'home' %}"><span aria-hidden="true">←</span> Back to home</a>
+{% endblock %}

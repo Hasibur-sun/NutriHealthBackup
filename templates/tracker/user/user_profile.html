@@ -7,7 +7,7 @@
       content="Review your personal details, health profile, preferences, and reminders in NutriHealth."
     >{% endblock %}
 {% block title %}My Profile — NutriHealth{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{% static 'css/user-profile.css' %}">{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/user/user-profile.css' %}">{% endblock %}
 {% block body_attributes %} class="dashboard-page user-profile-page"{% endblock %}
 {% block user_initials %}{{ initials }}{% endblock %}
 {% block user_name %}{{ name }}{% endblock %}
@@ -21,7 +21,7 @@
           </section>
 
           <section class="profile-summary-card" aria-label="Profile summary">
-            <div class="profile-monogram" aria-hidden="true">{{ initials }}</div>
+            <div class="profile-monogram" aria-hidden="true">{% if user.profile.photo %}<img src="{{ user.profile.get_photo_url }}" alt="">{% else %}{{ initials }}{% endif %}</div>
             <div class="profile-summary-copy">
               <div class="profile-name-row">
                 <h2>{{ name }}</h2>
@@ -32,11 +32,12 @@
                 <span>MEMBER SINCE: <strong>{{ user.date_joined|date:"F Y"|upper }}</strong></span>
               </div>
             </div>
-            <div class="profile-photo-control">
+            <form class="profile-photo-control" action="{% url 'save_photo' %}" method="post" enctype="multipart/form-data">
+              {% csrf_token %}
               <label for="profile-photo">Change profile photo <span aria-hidden="true">→</span></label>
-              <input id="profile-photo" type="file" accept="image/png,image/jpeg,image/webp" onchange="this.value = ''; alert('Profile photos cannot be saved yet.')">
+              <input id="profile-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp" onchange="this.form.submit()">
               <small>JPG, PNG or WebP</small>
-            </div>
+            </form>
           </section>
 
           <nav class="profile-section-tabs" aria-label="Profile settings sections">

@@ -52,7 +52,7 @@
 
             <header class="profile-hero">
 
-                <img src="{% static 'dietitian/image/clients/client.svg' %}"
+                <img src="{{ client.profile.get_photo_url }}" style="object-fit: cover"
                      class="detail-photo"
                      alt="">
 

@@ -8,7 +8,7 @@
 
 {% block title %}Recipes &amp; Guides — NutriHealth{% endblock %}
 
-{% block page_css %}<link rel="stylesheet" href="{% static 'css/recipes-guides.css' %}">{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/user/recipes-guides.css' %}">{% endblock %}
 
 {% block body_attributes %} class="dashboard-page recipes-guides-page"{% endblock %}
 
@@ -134,6 +134,15 @@
                   </div>
                 </details>
               </article>
+
+              {% for guide in guides %}
+              <article class="dietitian-post-card" id="guide-{{ guide.id }}">
+                <div class="post-card-topline"><span>NUTRITION GUIDE</span><span>PDF</span></div>
+                <h3>{{ guide.title }}</h3>
+                <p>{{ guide.description }}</p>
+                <a class="guides-dietitian-link" href="{% url 'guide_file' guide.id %}" target="_blank" rel="noopener">Open guide by {{ guide.get_author }} <span aria-hidden="true">→</span></a>
+              </article>
+              {% endfor %}
             </div>
             <p class="guides-disclaimer">Articles are general educational content, not individual medical advice.</p>
           </section>

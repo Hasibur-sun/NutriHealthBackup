@@ -12,7 +12,7 @@ venv/
 __pycache__/
 *.pyc
 
-# Uploaded recipe photos
+# Uploaded files: recipe and profile photos, PDF guides and message files
 media/
 
 # Editor settings

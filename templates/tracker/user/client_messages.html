@@ -7,7 +7,7 @@
       content="Message your assigned dietitian or start a conversation with another nutrition professional."
     >{% endblock %}
 {% block title %}Messages — NutriHealth{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{% static 'css/messages.css' %}">{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/user/messages.css' %}">{% endblock %}
 {% block body_attributes %} class="dashboard-page messages-page"{% endblock %}
 
 {% block content %}
@@ -56,7 +56,7 @@
                 <p>Send {{ partner_name }} a message about your routine.</p>
                 {% endif %}
               </div>
-              <form class="message-composer" id="message-form" action="{% url 'send_message' partner.id %}" method="post">
+              <form class="message-composer" id="message-form" action="{% url 'send_message' partner.id %}" method="post" enctype="multipart/form-data">
                 {% csrf_token %}
                 <label class="visually-hidden" for="message-text">Write a message to {{ partner_name }}</label>
                 <textarea id="message-text" name="text" rows="3" maxlength="2000" placeholder="Write your message to {{ partner_name }}..." required></textarea>
@@ -66,7 +66,7 @@
                     <label class="attach-button" for="message-file" aria-label="Attach a file">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5 14.5 6a4 4 0 0 1 5.7 5.7l-8.5 8.5a6 6 0 0 1-8.5-8.5l8.4-8.4" /><path d="m8.5 15.5 8-8" /></svg>
                     </label>
-                    <input class="file-input" id="message-file" type="file">
+                    <input class="file-input" id="message-file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">
                     <button class="button button-primary send-button" type="submit">Send <span aria-hidden="true">→</span></button>
                   </div>
                 </div>

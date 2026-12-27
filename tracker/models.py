@@ -4,6 +4,7 @@ from django.contrib.auth.models import AbstractUser
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.templatetags.static import static
+from django.urls import reverse
 from django.utils import timezone
 
 
@@ -103,10 +104,24 @@ class Profile(models.Model):
         User, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="client_profiles",
     )
+    # The dietitian the user asked for. The admin decides and assigns the dietitian.
+    requested_dietitian = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="requesting_profiles",
+    )
+
+    # The user can upload a photo on the profile page.
+    photo = models.FileField(upload_to="photos/", blank=True)
 
     # Show whose profile this is.
     def __str__(self):
         return f"Profile of {self.user.email}"
+
+    # Return the address of the photo, or of the neutral picture.
+    def get_photo_url(self):
+        if self.photo:
+            return reverse("profile_photo", args=[self.user_id])
+        return static("dietitian/image/clients/client.svg")
 
 
 # Extra details about a dietitian, including the admin's decision.
@@ -132,7 +147,8 @@ class DietitianProfile(models.Model):
         return f"{self.user.email} ({self.status})"
 
 
-# One food in the food database. The numbers are for one serving.
+# One food. The numbers are for one serving. The foods of the admin have no owner,
+# so everybody sees them. A food that a user added has an owner and is private.
 class Food(models.Model):
     CATEGORY_CHOICES = [
         ("grains", "Grains"),
@@ -141,15 +157,24 @@ class Food(models.Model):
         ("dairy", "Dairy"),
     ]
 
-    name = models.CharField(max_length=100, unique=True)
-    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
+    name = models.CharField(max_length=100)
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, blank=True)
     serving = models.CharField(max_length=50)
     calories = models.PositiveIntegerField()
     protein = models.DecimalField(max_digits=5, decimal_places=1)
     carbs = models.DecimalField(max_digits=5, decimal_places=1)
     fat = models.DecimalField(max_digits=5, decimal_places=1)
+    # Empty means that the fiber is unknown. Only the foods of users have it.
+    fiber = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
     # Path of the picture inside the static folder.
     image = models.CharField(max_length=100, default="images/meal-grain-bowl.jpg")
+
+    # The same user cannot add the same food twice.
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "name"], name="one_food_per_owner")
+        ]
 
     # Show the food name.
     def __str__(self):
@@ -393,6 +418,9 @@ class Message(models.Model):
     receiver = models.ForeignKey(User, on_delete=models.CASCADE, related_name="received_messages")
     text = models.TextField(max_length=2000)
     category = models.CharField(max_length=10, choices=CATEGORY_CHOICES, blank=True)
+    # A client can attach one file. file_name is the name the client gave it.
+    file = models.FileField(upload_to="messages/", blank=True)
+    file_name = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
     is_read = models.BooleanField(default=False)
 
@@ -429,3 +457,34 @@ class FavoriteFood(models.Model):
     # Show the owner and the food.
     def __str__(self):
         return f"{self.user.email}: {self.food.name}"
+
+
+# One PDF guide that a dietitian uploaded. All users can read it.
+class Guide(models.Model):
+    title = models.CharField(max_length=100)
+    description = models.TextField(max_length=300)
+    file = models.FileField(upload_to="guides/")
+    dietitian = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    # Show the title when a guide is printed.
+    def __str__(self):
+        return self.title
+
+    # Return the name of the dietitian who added the guide.
+    def get_author(self):
+        if self.dietitian:
+            return self.dietitian.get_full_name() or self.dietitian.email
+        return "NutriHealth dietitian team"
+
+
+# One message from the Contact page. The admin reads it on the admin page.
+class ContactMessage(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField(max_length=150)
+    text = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    # Show who wrote the message.
+    def __str__(self):
+        return f"Contact message from {self.email}"

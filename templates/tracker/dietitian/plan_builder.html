@@ -47,7 +47,7 @@
 
             <div class="mp-client-hero">
 
-                <img src="{% static 'dietitian/image/clients/client.svg' %}"
+                <img src="{{ client.profile.get_photo_url }}" style="object-fit: cover"
                     alt="">
 
                 <div>

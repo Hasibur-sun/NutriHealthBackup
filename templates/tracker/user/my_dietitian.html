@@ -7,7 +7,7 @@
       content="View your assigned dietitian and explore nutrition professionals in NutriHealth."
     >{% endblock %}
 {% block title %}My dietitian — NutriHealth{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{% static 'css/dietitian.css' %}">{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/user/dietitian.css' %}">{% endblock %}
 {% block body_attributes %} class="dashboard-page dietitian-page"{% endblock %}
 {# On this page, the box at the top searches the directory below. #}
 {% block search_action %}{% url 'my_dietitian' %}#dietitian-directory{% endblock %}
@@ -134,6 +134,10 @@
               </label>
             </form>
 
+            {% for message in messages %}
+            <p class="directory-description" role="status" style="margin-bottom: 14px">{{ message }}</p>
+            {% endfor %}
+
             <div class="dietitian-grid">
               {% for dietitian in dietitians %}
               <article class="provider-card dashboard-card" id="profile-{{ dietitian.user_id }}">
@@ -162,7 +166,8 @@
                 </details>
                 <div class="provider-actions">
                   <a class="button button-outline" href="#profile-{{ dietitian.user_id }}" onclick="explainAssignment()">Message</a>
-                  <button class="button button-primary" type="button" onclick="explainAssignment()">Select dietitian</button>
+                  <button class="button button-primary" type="submit" form="select-{{ dietitian.user_id }}"{% if dietitian.user_id == requested_id %} disabled{% endif %}>{% if dietitian.user_id == requested_id %}Requested{% else %}Select dietitian{% endif %}</button>
+                  <form id="select-{{ dietitian.user_id }}" action="{% url 'select_dietitian' dietitian.user_id %}" method="post" hidden>{% csrf_token %}</form>
                 </div>
               </article>
               {% endfor %}
@@ -174,9 +179,9 @@
 
 {% block scripts %}
     <script>
-      // Users cannot choose a dietitian themselves, so explain it.
+      // Users can only write to their assigned dietitian, so explain it.
       function explainAssignment() {
-        alert("The admin assigns the dietitians. You can send messages to the dietitian who is assigned to you.");
+        alert("You can only write to your assigned dietitian. Click \"Select dietitian\" to ask for this one.");
       }
     </script>
 {% endblock %}

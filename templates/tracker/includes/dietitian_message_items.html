@@ -6,6 +6,7 @@
 
                         <div class="message {% if message.sender_id == request.user.id %}sent{% else %}received{% endif %}">
                             <span style="white-space: pre-line">{{ message.text }}</span>
+                            {% if message.file %}<br><a href="{% url 'message_file' message.id %}" style="color: inherit; text-decoration: underline">File: {{ message.file_name }}</a>{% endif %}
                             <small>{% if message.category %}{{ message.get_category_display }} recommendation · {% endif %}{{ message.created_at|date:"g:i A" }}</small>
                         </div>
 {% endfor %}

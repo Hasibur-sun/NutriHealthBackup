@@ -8,7 +8,7 @@
 
 {% block title %}Meal plans — NutriHealth{% endblock %}
 
-{% block page_css %}<link rel="stylesheet" href="{% static 'css/meal-plans.css' %}">{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/user/meal-plans.css' %}">{% endblock %}
 
 {% block body_attributes %} class="dashboard-page meal-plans-page"{% endblock %}
 
@@ -103,7 +103,7 @@
               {% for meal in menu.meals %}
               <section class="meal-group" aria-labelledby="{{ meal.type }}-title">
                 <div class="meal-group-heading">
-                  <h3 id="{{ meal.type }}-title"><span>0{{ forloop.counter }}</span> {{ meal.label }}</h3>
+                  <h3 id="{{ meal.type }}-title"><span>0{{ forloop.counter }}</span> {{ meal.label }} {% if meal.type in logged_types %}<span class="meal-tick is-done" role="img" aria-label="Logged" title="Logged">✓</span>{% else %}<span class="meal-tick" role="img" aria-label="Not logged yet" title="Not logged yet"></span>{% endif %}</h3>
                   <strong>{{ meal.calories|intcomma }} <small>kcal</small></strong>
                 </div>
                 {% for recipe in meal.recipes %}
@@ -128,7 +128,7 @@
                 {% empty %}
                 <p class="panel-description">Nothing planned</p>
                 {% endfor %}
-                <a class="log-plan-meal" href="{% url 'meals' %}#meal-logger">+ Log {{ meal.label|lower }} to My Meals</a>
+                <a class="log-plan-meal" href="{% url 'meals' %}?meal_type={{ meal.type }}#meal-logger">+ Log {{ meal.label|lower }} to My Meals</a>
               </section>
               {% endfor %}
             </section>

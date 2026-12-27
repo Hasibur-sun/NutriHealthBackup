@@ -3,7 +3,7 @@
 {# Shared sidebar, top bar and notifications for the user pages. #}
 {# Links that use "#" will be connected when their pages are built. #}
 
-{% block css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% block css %}<link rel="stylesheet" href="{% static 'css/user/dashboard.css' %}">
     {% block page_css %}{% endblock %}{% endblock %}
 
 {% block body_attributes %} class="dashboard-page"{% endblock %}
@@ -115,7 +115,7 @@
               </svg>
             </a>
             <a class="user-pill" href="{% url 'user_profile' %}" aria-label="Your profile">
-              <span class="user-avatar" aria-hidden="true">{% block user_initials %}U{% endblock %}</span>
+              <span class="user-avatar" aria-hidden="true">{% if user.profile.photo %}<img src="{{ user.profile.get_photo_url }}" alt="">{% else %}{% block user_initials %}U{% endblock %}{% endif %}</span>
               <span class="user-name">{% block user_name %}User{% endblock %}</span>
               <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m7 10 5 5 5-5" />
@@ -160,6 +160,6 @@
     {# The search box at the top sends this form. It is here so the box keeps its place in the design. #}
     <form id="search-form" action="{% block search_action %}{% url 'search' %}{% endblock %}" method="get" hidden></form>
     {% include "tracker/includes/logout_form.html" %}
-    <script src="{% static 'js/notifications.js' %}"></script>
+    <script src="{% static 'js/user/notifications.js' %}"></script>
     {% block scripts %}{% endblock %}
 {% endblock %}
